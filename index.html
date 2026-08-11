@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>WebFlex Pro | NovaCore Dashboard</title>
+        <meta name="description" content="WebFlex Pro is NovaCore's business management dashboard for tracking customers, projects, and tasks." />
+        <link rel="stylesheet" href="style.css" />
+    </head>
+    
+    <body>
+        <div class="app">
+        <!-- SIDEBAR OVERLAY (mobile) -->
+        <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+          <button class="sidebar-close" id="sidebar-close" type="button" aria-label="Close menu">
+          </button>
+          
+          <!-- Logo -->
+          <div class="sidebar-brand">
+            <div class="brand-icon">N</div>
+            <div class="brand-text">
+              <h2>NovaCore</h2>
+              <p>WebFlex Pro</p>
+            </div>
+          </div>
+          
+          <!-- Navigation -->
+          <nav class="sidebar-nav">
+            <p class="nav-section-title">Main</p>
+            <a href="#" class="nav-item active">
+              <span class="nav-icon">D</span>
+              <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">P</span>
+              <span>Projects</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">C</span>
+              <span>Customers</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">T</span>
+              <span>Tasks</span>
+            </a>
+            <p class="nav-section-title">Management</p>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">A</span>
+              <span>Activity</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">F</span>
+              <span>Forms</span>
+            </a>
+            <a href="#" class="nav-item">
+              <span class="nav-icon">U</span>
+              <span>Components</span>
+            </a>
+          </nav>
+          
+          <!-- Sidebar bottom content -->
+          <div class="sidebar-help">
+            <h3>Need help?</h3>
+            <p>Check the documentation or contact support.</p>
+            <button type="button">View Help</button>
+          </div>
+          <button class="logout-button" id="logout-button" type="button">Logout</button>
+        </aside>
+        
+        <!-- MAIN AREA -->
+         
+        <div class="main-area">
+        <!-- NAVBAR -->
+
+        <header class="navbar">
+          <div class="navbar-left">
+            <button
+              class="mobile-menu-button"
+              id="mobile-menu-button"
+              type="button"
+              aria-label="Open menu"
+            >
+              ☰
+            </button>
+
+            <div>
+              <p class="breadcrumb">Dashboard</p>
+              <h2>Overview</h2>
+            </div>
+          </div>
+
+          <div class="navbar-right">
+            <!-- Search -->
+
+            <div class="search-box">
+              <span class="search-icon">⌕</span>
+
+              <input type="search" id="search-input" placeholder="Search..." />
+
+              <span class="search-shortcut">/</span>
+            </div>
+
+            <!-- Theme -->
+
+            <button
+              class="navbar-button"
+              id="theme-toggle"
+              type="button"
+              aria-label="Toggle theme"
+              title="Toggle theme"
+            >
+              <span id="theme-icon">☾</span>
+            </button>
+
+            <!-- Notifications -->
+
+            <div class="notification-wrapper">
+              <button
+                class="notification-button"
+                id="notification-button"
+                type="button"
+              >
+              Notifications
+              </button>
+              
+              <div class="notification-panel" id="notification-panel">
+                <div class="notification-header"></div>
+                <div class="notification-empty">
+                  <p>No new notifications</p>
+                  <span>You're all caught up.</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Profile -->
+
+            <div class="profile-wrapper">
+              <button class="profile-button" id="profile-button" type="button">
+                <span class="profile-avatar">A</span>
+
+                <span class="profile-info">
+                  <strong>Ahmad</strong>
+                  <small>Administrator</small>
+                </span>
+
+                <span class="profile-arrow">⌄</span>
+              </button>
+
+              <div class="profile-dropdown" id="profile-dropdown">
+                <a href="#">My Profile</a>
+                <a href="#">Account Settings</a>
+                <a href="#">Help Center</a>
+
+                <hr />
+
+                <button type="button" id="dropdown-logout">Logout</button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <!-- MAIN CONTENT -->
+
+        <main class="main-content">
+          <!-- PAGE HEADER -->
+
+          <section class="page-header">
+            <div>
+              <p class="section-label">BUSINESS MANAGEMENT</p>
+
+              <h1>Good morning, Ahmad</h1>
+
+              <p>Here's what's happening with your business today.</p>
+            </div>
+
+            <div class="page-actions">
+              <button class="secondary-button" id="export-button" type="button">
+                Export
+              </button>
+
+              <button
+                class="primary-button"
+                id="header-create-project"
+                type="button"
+              >
+                + New Project
+              </button>
+            </div>
+          </section>
+
+          <!-- STATISTICS -->
+
+          <section class="stats-section">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">BUSINESS PERFORMANCE</p>
+
+                <h2>Statistics</h2>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <!-- Customers -->
+
+              <article class="stat-card" id="customers">
+                <div class="stat-card-header">
+                  <h3>Total Customers</h3>
+
+                  <span class="stat-icon customer-icon"> C </span>
+                </div>
+
+                <div class="stat-card-body">
+                  <p class="stat-value" id="total-customers">0</p>
+
+                  <span class="stat-change" id="customers-change">
+                    Loading...
+                  </span>
+                </div>
+              </article>
+
+              <!-- Revenue -->
+
+              <article class="stat-card">
+                <div class="stat-card-header">
+                  <h3>Total Revenue</h3>
+
+                  <span class="stat-icon revenue-icon"> $ </span>
+                </div>
+
+                <div class="stat-card-body">
+                  <p class="stat-value" id="total-revenue">$0</p>
+
+                  <span class="stat-change" id="revenue-change">
+                    Loading...
+                  </span>
+                </div>
+              </article>
+
+              <!-- Projects -->
+
+              <article class="stat-card" id="projects">
+                <div class="stat-card-header">
+                  <h3>Active Projects</h3>
+
+                  <span class="stat-icon project-icon"> P </span>
+                </div>
+
+                <div class="stat-card-body">
+                  <p class="stat-value" id="active-projects">0</p>
+
+                  <span class="stat-change" id="projects-change">
+                    Loading...
+                  </span>
+                </div>
+              </article>
+
+              <!-- Tasks -->
+
+              <article class="stat-card" id="tasks">
+                <div class="stat-card-header">
+                  <h3>Pending Tasks</h3>
+
+                  <span class="stat-icon task-icon"> T </span>
+                </div>
+
+                <div class="stat-card-body">
+                  <p class="stat-value" id="pending-tasks">0</p>
+
+                  <span class="stat-change" id="tasks-change">
+                    Loading...
+                  </span>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- DASHBOARD GRID -->
+
+          <section class="dashboard-grid">
+            <!-- RECENT ACTIVITY -->
+
+            <article class="panel activity-panel" id="activity">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">LATEST UPDATES</p>
+
+                  <h2>Recent Activity</h2>
+                </div>
+
+                <button
+                  class="secondary-button"
+                  id="view-activity-button"
+                  type="button"
+                >
+                  View All
+                </button>
+              </div>
+
+              <div class="activity-list" id="activity-list"></div>
+            </article>
+
+            <!-- PROJECTS -->
+
+            <article class="panel projects-panel" id="project-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">WORK</p>
+
+                  <h2>Projects</h2>
+                </div>
+
+                <button
+                  class="secondary-button"
+                  id="view-projects-button"
+                  type="button"
+                >
+                  View All
+                </button>
+              </div>
+
+              <div class="project-list" id="project-list"></div>
+            </article>
+          </section>
+
+          <!-- QUICK ACTIONS -->
+
+          <section class="quick-actions">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">SHORTCUTS</p>
+
+                <h2>Quick Actions</h2>
+              </div>
+            </div>
+
+            <div class="actions-grid">
+              <!-- Add Customer -->
+
+              <button
+                class="action-card"
+                id="add-customer-button"
+                type="button"
+              >
+                <span class="action-icon">+</span>
+
+                <span>
+                  <strong>Add Customer</strong>
+                  <small> Create a new customer </small>
+                </span>
+              </button>
+
+              <!-- Create Project -->
+
+              <button
+                class="action-card"
+                id="create-project-button"
+                type="button"
+              >
+                <span class="action-icon">P</span>
+
+                <span>
+                  <strong>Create Project</strong>
+                  <small> Start a new project </small>
+                </span>
+              </button>
+
+              <!-- Forms -->
+
+              <button class="action-card" id="open-forms-button" type="button">
+                <span class="action-icon">F</span>
+
+                <span>
+                  <strong>Open Forms</strong>
+                  <small> Manage your forms </small>
+                </span>
+              </button>
+
+              <!-- Components -->
+
+              <button class="action-card" id="components-button" type="button">
+                <span class="action-icon">C</span>
+
+                <span>
+                  <strong>Components</strong>
+                  <small> Explore UI components </small>
+                </span>
+              </button>
+            </div>
+          </section>
+
+          <!-- ========================================
+                 COMPONENT LIBRARY
+            ======================================== -->
+
+          <section class="component-section" id="components">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">UI SYSTEM</p>
+
+                <h2>Component Library</h2>
+              </div>
+            </div>
+
+            <div class="component-grid">
+              <div class="component-card">
+                <h3>Buttons</h3>
+
+                <div class="component-demo">
+                  <button class="primary-button" type="button">Primary</button>
+
+                  <button class="secondary-button" type="button">
+                    Secondary
+                  </button>
+
+                  <button class="danger-button" type="button">Danger</button>
+                </div>
+              </div>
+
+              <div class="component-card">
+                <h3>Badges</h3>
+
+                <div class="component-demo">
+                  <span class="badge active"> Active </span>
+
+                  <span class="badge pending"> Pending </span>
+
+                  <span class="badge completed"> Completed </span>
+                </div>
+              </div>
+
+              <div class="component-card">
+                <h3>Alerts</h3>
+
+                <div class="alert success-alert">
+                  Operation completed successfully.
+                </div>
+
+                <div class="alert warning-alert">
+                  Please review pending tasks.
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- FORMS -->
+
+          <section class="forms-section" id="forms">
+            <div class="section-heading">
+              <div>
+                <p class="section-label">FORM COMPONENTS</p>
+
+                <h2>Form Example</h2>
+              </div>
+            </div>
+
+            <div class="form-preview">
+              <div class="form-group">
+                <label for="demo-name"> Full Name </label>
+
+                <input
+                  type="text"
+                  id="demo-name"
+                  placeholder="Enter your name"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="demo-email"> Email Address </label>
+
+                <input
+                  type="email"
+                  id="demo-email"
+                  placeholder="name@example.com"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="demo-message"> Message </label>
+
+                <textarea
+                  id="demo-message"
+                  rows="4"
+                  placeholder="Write your message..."
+                ></textarea>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- ========================================
+             FOOTER
+        ======================================== -->
+
+        <footer class="footer">
+          <p>&copy; 2026 NovaCore. WebFlex Pro.</p>
+
+          <p>Built for Frontend Development Internship</p>
+        </footer>
+      </div>
+    </div>
+
+    <!-- CREATE PROJECT MODAL -->
+
+    <div class="modal" id="project-modal" aria-hidden="true" inert>
+      <div
+        class="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+      >
+        <div class="modal-header">
+          <div>
+            <p class="section-label">PROJECT MANAGEMENT</p>
+
+            <h2 id="modal-title">Create New Project</h2>
+          </div>
+
+          <button
+            class="modal-close"
+            id="close-project-modal"
+            type="button"
+            aria-label="Close modal"
+          >
+            &times;
+          </button>
+        </div>
+
+        <form id="project-form" novalidate>
+          <div class="form-group">
+            <label for="project-name"> Project Name </label>
+
+            <input
+              type="text"
+              id="project-name"
+              placeholder="Enter project name"
+            />
+
+            <small class="form-error" id="project-name-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="project-description"> Description </label>
+
+            <textarea
+              id="project-description"
+              rows="4"
+              placeholder="Enter project description"
+            ></textarea>
+
+            <small class="form-error" id="project-description-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="project-client"> Client </label>
+
+            <input
+              type="text"
+              id="project-client"
+              placeholder="Enter client name"
+            />
+
+            <small class="form-error" id="project-client-error"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="project-status"> Status </label>
+
+            <select id="project-status">
+              <option value="">Select status</option>
+
+              <option value="Active">Active</option>
+
+              <option value="Pending">Pending</option>
+
+              <option value="Completed">Completed</option>
+            </select>
+
+            <small class="form-error" id="project-status-error"></small>
+          </div>
+
+          <div class="form-actions">
+            <button class="secondary-button" id="cancel-project" type="button">
+              Cancel
+            </button>
+
+            <button class="primary-button" type="submit">Create Project</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast -->
+
+    <div class="toast" id="toast" role="status">
+      <span id="toast-message"></span>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
