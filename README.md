@@ -5,7 +5,11 @@
 
 Fully-responsive, framework-less business management dashboard developed using pure HTML5, CSS3 and Vanilla JavaScript. Developed as part of a capstone project during the TechSkillHub Frontend Development Virtual Internship, WebFlex Pro offers an enterprise-level UI experience through dynamic data rendering, dark/light mode theme switching, CRUD style project management and local storage using no third-party frameworks at all.
 
-![WebFlex Pro Screenshot](screenshot.png)
+---
+
+## Main Dashboard
+
+![WebFlex Pro Screenshot](https://github.com/user-attachments/assets/83becd8f-af05-4675-88c0-25481feb5b18)
 
 ---
 
