@@ -265,6 +265,7 @@ img {
     background: transparent;
     color: var(--sidebar-text);
     font-size: 14px;
+    cursor: pointer;
 
     transition:
         background var(--transition),
@@ -816,6 +817,31 @@ img {
     padding: 34px;
 }
 
+/* PAGE SWITCHING
+   Only one .page is visible at a time; app.js toggles the
+   "active" class when a sidebar link (or any button that
+   redirects to a page) is clicked. */
+
+.page {
+    display: none;
+}
+
+.page.active {
+    display: block;
+    animation: page-fade-in 0.18s ease;
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 /* Page header */
 
 .page-header {
@@ -890,6 +916,16 @@ img {
 .stat-card:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow);
+}
+
+/* Stat cards that redirect to another page */
+
+.stat-card-link {
+    cursor: pointer;
+}
+
+.stat-card-link:hover {
+    border-color: var(--primary);
 }
 
 .stat-card-header {
@@ -1031,7 +1067,9 @@ img {
     font-size: 10px;
 }
 
-/* PROJECTS */
+/* PROJECTS / CUSTOMERS / TASKS LISTS
+   (Customers and Tasks pages reuse the same list/row pattern
+   as Projects for visual consistency.) */
 
 .project-list {
     display: flex;
@@ -1076,6 +1114,7 @@ img {
     border-radius: 20px;
     font-size: 10px;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .project-status.active,
@@ -1094,6 +1133,18 @@ img {
 .badge.completed {
     background: #e0e7ff;
     color: #4338ca;
+}
+
+.project-status.inactive,
+.badge.inactive {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.project-status.in-progress,
+.badge.in-progress {
+    background: #dbeafe;
+    color: #1d4ed8;
 }
 
 /* Bookmark */
@@ -1220,7 +1271,7 @@ img {
 
 .component-section,
 .forms-section {
-    margin-top: 32px;
+    margin-top: 0;
 }
 
 .component-grid {
@@ -1329,6 +1380,15 @@ img {
     min-height: 14px;
     color: var(--danger);
     font-size: 10px;
+}
+
+/* Empty state (shown when a list has no items / no search results) */
+
+.empty-state {
+    padding: 30px 10px;
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 13px;
 }
 
 /* MODALS */

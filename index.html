@@ -30,32 +30,32 @@
           <!-- Navigation -->
           <nav class="sidebar-nav">
             <p class="nav-section-title">Main</p>
-            <a href="#" class="nav-item active">
+            <a href="#" class="nav-item active" data-page="dashboard">
               <span class="nav-icon">D</span>
               <span>Dashboard</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="projects">
               <span class="nav-icon">P</span>
               <span>Projects</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="customers">
               <span class="nav-icon">C</span>
               <span>Customers</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="tasks">
               <span class="nav-icon">T</span>
               <span>Tasks</span>
             </a>
             <p class="nav-section-title">Management</p>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="activity">
               <span class="nav-icon">A</span>
               <span>Activity</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="forms">
               <span class="nav-icon">F</span>
               <span>Forms</span>
             </a>
-            <a href="#" class="nav-item">
+            <a href="#" class="nav-item" data-page="components">
               <span class="nav-icon">U</span>
               <span>Components</span>
             </a>
@@ -87,8 +87,8 @@
             </button>
 
             <div>
-              <p class="breadcrumb">Dashboard</p>
-              <h2>Overview</h2>
+              <p class="breadcrumb" id="page-breadcrumb">Dashboard</p>
+              <h2 id="page-title">Overview</h2>
             </div>
           </div>
 
@@ -165,6 +165,12 @@
         <!-- MAIN CONTENT -->
 
         <main class="main-content">
+
+          <!-- ========================================
+               PAGE: DASHBOARD
+          ======================================== -->
+          <div class="page active" id="page-dashboard">
+
           <!-- PAGE HEADER -->
 
           <section class="page-header">
@@ -205,7 +211,7 @@
             <div class="stats-grid">
               <!-- Customers -->
 
-              <article class="stat-card" id="customers">
+              <article class="stat-card stat-card-link" id="customers" data-goto="customers">
                 <div class="stat-card-header">
                   <h3>Total Customers</h3>
 
@@ -241,7 +247,7 @@
 
               <!-- Projects -->
 
-              <article class="stat-card" id="projects">
+              <article class="stat-card stat-card-link" id="projects" data-goto="projects">
                 <div class="stat-card-header">
                   <h3>Active Projects</h3>
 
@@ -259,7 +265,7 @@
 
               <!-- Tasks -->
 
-              <article class="stat-card" id="tasks">
+              <article class="stat-card stat-card-link" id="tasks" data-goto="tasks">
                 <div class="stat-card-header">
                   <h3>Pending Tasks</h3>
 
@@ -391,11 +397,115 @@
             </div>
           </section>
 
-          <!-- ========================================
-                 COMPONENT LIBRARY
-            ======================================== -->
+          </div>
+          <!-- END PAGE: DASHBOARD -->
 
-          <section class="component-section" id="components">
+          <!-- ========================================
+               PAGE: PROJECTS
+          ======================================== -->
+          <div class="page" id="page-projects">
+            <section class="page-header">
+              <div>
+                <p class="section-label">WORK</p>
+                <h1>All Projects</h1>
+                <p>Every project currently tracked in WebFlex Pro.</p>
+              </div>
+              <div class="page-actions">
+                <button class="primary-button" id="projects-page-create-project" type="button">
+                  + New Project
+                </button>
+              </div>
+            </section>
+
+            <article class="panel projects-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">PROJECTS</p>
+                  <h2>Project List</h2>
+                </div>
+              </div>
+              <div class="project-list" id="project-list-page"></div>
+            </article>
+          </div>
+          <!-- END PAGE: PROJECTS -->
+
+          <!-- ========================================
+               PAGE: CUSTOMERS
+          ======================================== -->
+          <div class="page" id="page-customers">
+            <section class="page-header">
+              <div>
+                <p class="section-label">RELATIONSHIPS</p>
+                <h1>Customers</h1>
+                <p>People and companies you're currently working with.</p>
+              </div>
+            </section>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">DIRECTORY</p>
+                  <h2>Customer List</h2>
+                </div>
+              </div>
+              <div class="project-list" id="customer-list"></div>
+            </article>
+          </div>
+          <!-- END PAGE: CUSTOMERS -->
+
+          <!-- ========================================
+               PAGE: TASKS
+          ======================================== -->
+          <div class="page" id="page-tasks">
+            <section class="page-header">
+              <div>
+                <p class="section-label">WORK</p>
+                <h1>Tasks</h1>
+                <p>Everything on the team's plate right now.</p>
+              </div>
+            </section>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">TO-DO</p>
+                  <h2>Task List</h2>
+                </div>
+              </div>
+              <div class="project-list" id="task-list"></div>
+            </article>
+          </div>
+          <!-- END PAGE: TASKS -->
+
+          <!-- ========================================
+               PAGE: ACTIVITY
+          ======================================== -->
+          <div class="page" id="page-activity">
+            <section class="page-header">
+              <div>
+                <p class="section-label">LATEST UPDATES</p>
+                <h1>Recent Activity</h1>
+                <p>A full timeline of what's happened across your account.</p>
+              </div>
+            </section>
+
+            <article class="panel activity-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="section-label">TIMELINE</p>
+                  <h2>All Activity</h2>
+                </div>
+              </div>
+              <div class="activity-list" id="activity-list-page"></div>
+            </article>
+          </div>
+          <!-- END PAGE: ACTIVITY -->
+
+          <!-- ========================================
+               PAGE: COMPONENT LIBRARY
+          ======================================== -->
+          <div class="page" id="page-components">
+          <section class="component-section">
             <div class="section-heading">
               <div>
                 <p class="section-label">UI SYSTEM</p>
@@ -444,10 +554,14 @@
               </div>
             </div>
           </section>
+          </div>
+          <!-- END PAGE: COMPONENTS -->
 
-          <!-- FORMS -->
-
-          <section class="forms-section" id="forms">
+          <!-- ========================================
+               PAGE: FORMS
+          ======================================== -->
+          <div class="page" id="page-forms">
+          <section class="forms-section">
             <div class="section-heading">
               <div>
                 <p class="section-label">FORM COMPONENTS</p>
@@ -488,6 +602,9 @@
               </div>
             </div>
           </section>
+          </div>
+          <!-- END PAGE: FORMS -->
+
         </main>
 
         <!-- ========================================

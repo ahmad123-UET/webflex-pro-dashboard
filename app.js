@@ -2,12 +2,18 @@
 
 let dashboardData = null;
 let projects = [];
+let customers = [];
+let tasks = [];
 let bookmarkedProjects = [];
 
 // DOM ELEMENTS
 
 const activityList = document.getElementById("activity-list");
+const activityListPage = document.getElementById("activity-list-page");
 const projectList = document.getElementById("project-list");
+const projectListPage = document.getElementById("project-list-page");
+const customerList = document.getElementById("customer-list");
+const taskList = document.getElementById("task-list");
 const projectModal = document.getElementById("project-modal");
 const projectForm = document.getElementById("project-form");
 const themeToggle = document.getElementById("theme-toggle");
@@ -16,6 +22,7 @@ const profileButton = document.getElementById("profile-button");
 const profileDropdown = document.getElementById("profile-dropdown");
 const createProjectButton = document.getElementById("create-project-button");
 const headerCreateProject = document.getElementById("header-create-project");
+const projectsPageCreateProject = document.getElementById("projects-page-create-project");
 const closeProjectModal = document.getElementById("close-project-modal");
 const cancelProject = document.getElementById("cancel-project");
 const searchInput = document.getElementById("search-input");
@@ -25,6 +32,9 @@ const sidebarClose = document.getElementById("sidebar-close");
 const sidebarOverlay = document.getElementById("sidebar-overlay");
 const toast = document.getElementById("toast");
 const toastMessage = document.getElementById("toast-message");
+const pageBreadcrumb = document.getElementById("page-breadcrumb");
+const pageTitle = document.getElementById("page-title");
+const navItems = document.querySelectorAll(".nav-item");
 
 // LOAD DASHBOARD JSON
 
@@ -42,6 +52,8 @@ async function loadDashboardData() {
         dashboardData = data;
 
         projects = data.projects || [];
+        customers = data.customers || [];
+        tasks = data.tasks || [];
 
         console.log("Dashboard data loaded successfully:");
         console.log(data);
@@ -51,6 +63,8 @@ async function loadDashboardData() {
         renderStatistics(data);
         renderActivities(data.activities || []);
         renderProjects();
+        renderCustomers();
+        renderTasks();
 
     } catch (error) {
         console.error("Failed to load dashboard data:",error);
@@ -69,7 +83,7 @@ function renderStatistics(data) {
         return;
     }
 
-    const customers = document.getElementById("total-customers");
+    const customersEl = document.getElementById("total-customers");
     const revenue = document.getElementById("total-revenue");
     const activeProjects = document.getElementById("active-projects");
     const pendingTasks = document.getElementById("pending-tasks");
@@ -79,7 +93,7 @@ function renderStatistics(data) {
     const tasksChange = document.getElementById("tasks-change");
 
     if (statistics.customers) {
-        customers.textContent = Number(statistics.customers.value).toLocaleString();
+        customersEl.textContent = Number(statistics.customers.value).toLocaleString();
         customersChange.textContent = statistics.customers.change + " this month";
     }
 
@@ -101,17 +115,32 @@ function renderStatistics(data) {
 
 // RECENT ACTIVITY
 
-function renderActivities(
-    activities
-) {
-    if (!activityList) {
+function buildActivityItemHTML(activity) {
+    const icon = getActivityIcon(activity.type);
+
+    return `
+        <div class="activity-item">
+            <div class="activity-icon">
+                ${icon}
+            </div>
+            <div class="activity-content">
+                <h3>${escapeHTML(activity.title)}</h3>
+                <p>${escapeHTML(activity.description)}</p>
+                <span>${escapeHTML(activity.time)}</span>
+            </div>
+        </div>
+    `;
+}
+
+function renderActivityInto(container, activities) {
+    if (!container) {
         return;
     }
 
-    activityList.innerHTML = "";
+    container.innerHTML = "";
 
-    if (activities.length === 0) {
-        activityList.innerHTML = `
+    if (!activities || activities.length === 0) {
+        container.innerHTML = `
             <div class="empty-state">
                 No recent activity found.
             </div>
@@ -119,32 +148,17 @@ function renderActivities(
         return;
     }
 
-    activities.forEach(
-        activity => {
-            const icon =
-                getActivityIcon(
-                    activity.type
-                );
+    activities.forEach(activity => {
+        container.insertAdjacentHTML("beforeend", buildActivityItemHTML(activity));
+    });
+}
 
-            const activityHTML = `
-                <div class="activity-item">
-                    <div class="activity-icon">
-                        ${icon}
-                    </div>
-                    <div class="activity-content">
-                        <h3>${escapeHTML(activity.title)}</h3>
-                        <p>${escapeHTML(activity.description)}</p>
-                        <span>${escapeHTML(activity.time)}</span>
-                    </div>
-                </div>
-            `;
+function renderActivities(activities) {
+    // Dashboard summary panel: latest 5 only.
+    renderActivityInto(activityList, activities.slice(0, 5));
 
-            activityList.insertAdjacentHTML(
-                "beforeend",
-                activityHTML
-            );
-        }
-    );
+    // Full "Activity" page: everything.
+    renderActivityInto(activityListPage, activities);
 }
 
 // ACTIVITY ICONS
@@ -162,40 +176,64 @@ function getActivityIcon(type) {
 
 // PROJECTS
 
-function renderProjects(
-    searchTerm = ""
-) {
-    if (!projectList) {
+function buildProjectItemHTML(project) {
+    const isBookmarked = bookmarkedProjects.includes(Number(project.id));
+    const statusClass = String(project.status).toLowerCase();
+
+    return `
+        <div
+            class="project-item"
+            data-project-id="${project.id}"
+        >
+
+            <div class="project-info">
+                <h3>${escapeHTML(project.name)}</h3>
+                <p>${escapeHTML(project.description)}
+                </p>${project.client
+                        ? `
+                        <small>
+                            Client:${escapeHTML(project.client)}
+                        </small>
+                        `
+                        : ""
+                }
+            </div>
+
+            <div class="project-actions">
+                <span class="project-status ${statusClass}">
+                    ${escapeHTML(project.status)}
+                </span>
+
+                <button class="bookmark-button ${
+                            isBookmarked
+                                ? "bookmarked"
+                                : ""
+                        }
+                    "
+                    type="button"
+                    data-project-id="${project.id}"
+                    aria-label="Bookmark project"
+                >
+                    ${
+                        isBookmarked
+                            ? "★"
+                            : "☆"
+                    }
+                </button>
+            </div>
+        </div>
+    `;
+}
+
+function renderProjectsInto(container, projectsToRender) {
+    if (!container) {
         return;
     }
 
-    projectList.innerHTML = "";
+    container.innerHTML = "";
 
-    let filteredProjects =
-        projects;
-
-    if (searchTerm.trim()) {
-        const search = searchTerm.toLowerCase().trim();
-
-        filteredProjects = projects.filter(project => {
-                    return (
-                        project.name.toLowerCase().includes(search)
-
-                        ||
-
-                        project.description.toLowerCase().includes(search)
-
-                        ||
-
-                        project.status.toLowerCase().includes(search)
-
-                    );
-                }
-            );
-    }
-
-    if (filteredProjects.length === 0) {
-        projectList.innerHTML = `
+    if (projectsToRender.length === 0) {
+        container.innerHTML = `
             <div class="empty-state">
                 No projects found.
             </div>
@@ -203,83 +241,53 @@ function renderProjects(
         return;
     }
 
-    filteredProjects.forEach(
-        project => {
-            const isBookmarked =
-                bookmarkedProjects.includes(Number(project.id));
-
-
-            const statusClass = String(project.status).toLowerCase();
-
-            const projectHTML = `
-                <div
-                    class="project-item"
-                    data-project-id="${project.id}"
-                >
-
-                    <div class="project-info">
-                        <h3>${escapeHTML(project.name)}</h3>
-                        <p>${escapeHTML(project.description)}
-                        </p>${project.client
-                                ? `
-                                <small>
-                                    Client:${escapeHTML(project.client)}
-                                </small>
-                                `
-                                : ""
-                        }
-                    </div>
-
-                    <div class="project-actions">
-                        <span class="project-status${statusClass}">
-                            ${escapeHTML(project.status)}
-                        </span>
-
-                        <button class="bookmark-button ${
-                                    isBookmarked
-                                        ? "bookmarked"
-                                        : ""
-                                }
-                            "
-                            type="button"
-                            data-project-id="${project.id}"
-                            aria-label="Bookmark project"
-                        >
-                            ${
-                                isBookmarked
-                                    ? "★"
-                                    : "☆"
-                            }
-                        </button>
-                    </div>
-                </div>
-            `;
-
-            projectList.insertAdjacentHTML(
-                "beforeend",
-                projectHTML
-            );
-        }
-    );
+    projectsToRender.forEach(project => {
+        container.insertAdjacentHTML("beforeend", buildProjectItemHTML(project));
+    });
 }
 
-// BOOKMARKS
+function renderProjects(searchTerm = "") {
+    let filteredProjects = projects;
 
-projectList.addEventListener(
-    "click",
-    event => {
-        const button =
-            event.target.closest(".bookmark-button");
+    if (searchTerm.trim()) {
+        const search = searchTerm.toLowerCase().trim();
 
-        if (!button) {
-            return;
-        }
-
-        const projectId =
-            Number(button.dataset.projectId);
-        toggleBookmark(projectId);
+        filteredProjects = projects.filter(project => {
+            return (
+                project.name.toLowerCase().includes(search) ||
+                project.description.toLowerCase().includes(search) ||
+                project.status.toLowerCase().includes(search)
+            );
+        });
     }
-);
+
+    // Dashboard summary panel: latest 5 only.
+    renderProjectsInto(projectList, filteredProjects.slice(0, 5));
+
+    // Full "Projects" page: everything that matches.
+    renderProjectsInto(projectListPage, filteredProjects);
+}
+
+// BOOKMARKS (delegated on both the dashboard summary list and the full Projects page list)
+
+function handleProjectListClick(event) {
+    const button = event.target.closest(".bookmark-button");
+
+    if (!button) {
+        return;
+    }
+
+    const projectId = Number(button.dataset.projectId);
+    toggleBookmark(projectId);
+}
+
+if (projectList) {
+    projectList.addEventListener("click", handleProjectListClick);
+}
+
+if (projectListPage) {
+    projectListPage.addEventListener("click", handleProjectListClick);
+}
 
 function toggleBookmark(
     projectId
@@ -310,7 +318,7 @@ function toggleBookmark(
     }
 
     saveBookmarks();
-    renderProjects();
+    renderProjects(searchInput ? searchInput.value : "");
 }
 
 function saveBookmarks() {
@@ -358,6 +366,92 @@ function loadSavedProjects() {
     } catch {
         console.log("No valid saved projects found.");
     }
+}
+
+// CUSTOMERS
+
+function buildCustomerItemHTML(customer) {
+    const statusClass = String(customer.status).toLowerCase();
+
+    return `
+        <div class="project-item" data-customer-id="${customer.id}">
+            <div class="project-info">
+                <h3>${escapeHTML(customer.name)}</h3>
+                <p>${escapeHTML(customer.email)}</p>
+                <small>${escapeHTML(customer.company)} &middot; Joined ${escapeHTML(customer.joinedDate)}</small>
+            </div>
+
+            <div class="project-actions">
+                <span class="project-status ${statusClass}">
+                    ${escapeHTML(customer.status)}
+                </span>
+            </div>
+        </div>
+    `;
+}
+
+function renderCustomers() {
+    if (!customerList) {
+        return;
+    }
+
+    customerList.innerHTML = "";
+
+    if (customers.length === 0) {
+        customerList.innerHTML = `
+            <div class="empty-state">
+                No customers found.
+            </div>
+        `;
+        return;
+    }
+
+    customers.forEach(customer => {
+        customerList.insertAdjacentHTML("beforeend", buildCustomerItemHTML(customer));
+    });
+}
+
+// TASKS
+
+function buildTaskItemHTML(task) {
+    const statusClass = String(task.status).toLowerCase().replace(/\s+/g, "-");
+
+    return `
+        <div class="project-item" data-task-id="${task.id}">
+            <div class="project-info">
+                <h3>${escapeHTML(task.title)}</h3>
+                <p>${escapeHTML(task.project)} &middot; ${escapeHTML(task.priority)} priority</p>
+                <small>Due ${escapeHTML(task.dueDate)}</small>
+            </div>
+
+            <div class="project-actions">
+                <span class="project-status ${statusClass}">
+                    ${escapeHTML(task.status)}
+                </span>
+            </div>
+        </div>
+    `;
+}
+
+function renderTasks() {
+    if (!taskList) {
+        return;
+    }
+
+    taskList.innerHTML = "";
+
+    if (tasks.length === 0) {
+        taskList.innerHTML = `
+            <div class="empty-state">
+                No tasks found.
+            </div>
+        `;
+        return;
+    }
+
+    tasks.forEach(task => {
+        taskList.insertAdjacentHTML("beforeend", buildTaskItemHTML(task));
+    });
 }
 
 
@@ -422,6 +516,13 @@ headerCreateProject.addEventListener(
     "click",
     openProjectModal
 );
+
+if (projectsPageCreateProject) {
+    projectsPageCreateProject.addEventListener(
+        "click",
+        openProjectModal
+    );
+}
 
 /* Close */
 
@@ -580,7 +681,7 @@ function createProject(
     );
 
     saveProjects();
-    renderProjects();
+    renderProjects(searchInput ? searchInput.value : "");
     updateProjectStatistics();
     closeModal();
 
@@ -671,7 +772,7 @@ if (notificationButton && notificationPanel) {
 }
 
 /* ========================================
-   16. PROFILE DROPDOWN
+   PROFILE DROPDOWN
 ======================================== */
 
 profileButton.addEventListener(
@@ -697,12 +798,14 @@ document.addEventListener(
 
 // SEARCH
 
-searchInput.addEventListener(
-    "input",
-    event => {
-        renderProjects(event.target.value);
-    }
-);
+if (searchInput) {
+    searchInput.addEventListener(
+        "input",
+        event => {
+            renderProjects(event.target.value);
+        }
+    );
+}
 
 // MOBILE SIDEBAR
 
@@ -739,43 +842,96 @@ if (sidebarOverlay) {
     );
 }
 
-const navItems = document.querySelectorAll(".nav-item");
-navItems.forEach(
-    link => {
-        link.addEventListener(
-            "click",
-            event => {
-                event.preventDefault();
-                navItems.forEach(item => item.classList.remove("active"));
-                link.classList.add("active");
-                closeMobileSidebar();
-            }
-        );
+/* ========================================
+   PAGE NAVIGATION
+   Every sidebar link (and any button that says it will
+   "take you" somewhere) routes through switchPage(), which
+   shows the matching .page section and hides the rest.
+======================================== */
+
+const pageInfo = {
+    dashboard: { breadcrumb: "Dashboard", title: "Overview" },
+    projects: { breadcrumb: "Projects", title: "All Projects" },
+    customers: { breadcrumb: "Customers", title: "All Customers" },
+    tasks: { breadcrumb: "Tasks", title: "All Tasks" },
+    activity: { breadcrumb: "Activity", title: "Recent Activity" },
+    forms: { breadcrumb: "Forms", title: "Form Example" },
+    components: { breadcrumb: "Components", title: "Component Library" }
+};
+
+function switchPage(pageId) {
+    const targetPage = document.getElementById("page-" + pageId);
+
+    // Unknown page id: don't break the app, just stay put.
+    if (!targetPage) {
+        console.warn(`No page found for "${pageId}".`);
+        return;
     }
-);
+
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+    });
+
+    targetPage.classList.add("active");
+
+    navItems.forEach(item => {
+        item.classList.toggle("active", item.dataset.page === pageId);
+    });
+
+    const info = pageInfo[pageId];
+
+    if (info) {
+        if (pageBreadcrumb) {
+            pageBreadcrumb.textContent = info.breadcrumb;
+        }
+        if (pageTitle) {
+            pageTitle.textContent = info.title;
+        }
+    }
+
+    document.querySelector(".main-content").scrollTo?.({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    closeMobileSidebar();
+}
+
+// Sidebar nav links
+
+navItems.forEach(link => {
+    link.addEventListener("click", event => {
+        event.preventDefault();
+        const targetPageId = link.dataset.page || "dashboard";
+        switchPage(targetPageId);
+    });
+});
+
+// Stat cards that redirect to a page (Customers / Projects / Tasks)
+
+document.querySelectorAll("[data-goto]").forEach(element => {
+    element.addEventListener("click", () => {
+        switchPage(element.dataset.goto);
+    });
+});
 
 // QUICK ACTIONS
 
 document.getElementById("add-customer-button").addEventListener(
         "click",
         () => {
-            showToast("Customer form will be added next.");
+            switchPage("customers");
         }
     );
 
 document.getElementById("open-forms-button").addEventListener(
         "click",
         () => {
-            document.getElementById("forms").scrollIntoView({behavior: "smooth"});
+            switchPage("forms");
         }
     );
 
 document.getElementById("components-button").addEventListener(
         "click",
         () => {
-            document.getElementById("components").scrollIntoView({
-                behavior: "smooth"
-                });
+            switchPage("components");
         }
     );
 
@@ -784,16 +940,14 @@ document.getElementById("components-button").addEventListener(
 document.getElementById("view-projects-button").addEventListener(
         "click",
         () => {
-            document.getElementById("project-panel")
-                .scrollIntoView({behavior: "smooth"
-                });
+            switchPage("projects");
         }
     );
 
 document.getElementById("view-activity-button").addEventListener(
         "click",
         () => {
-            showToast("Showing all recent activity.");
+            switchPage("activity");
         }
     );
 
@@ -881,4 +1035,5 @@ function escapeHTML(value) {
 // START APPLICATION
 
 initializeTheme();
+switchPage("dashboard");
 loadDashboardData();
